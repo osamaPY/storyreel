@@ -9,6 +9,14 @@ Natural AI voice, word-by-word highlighted captions, a title card, a progress ba
 video, background music that ducks under the voice, automatic *Part 1 / Part 2* splitting, and a
 caption + hashtags file for every platform. Free voices, no API key, no video editor.
 
+<p align="center">
+  <img src="docs/demo.webp" width="270" alt="A vertical video made by storyreel: a title card, then captions that highlight each word, and a progress bar">
+  <br>
+  <sub>The first 9 seconds of <code>storyreel demo</code>, shown without sound. No video file, editor or API key was used.</sub>
+</p>
+
+Title card, captions, then the progress bar running to the end:
+
 ![storyreel output: title card, word-by-word captions, progress bar](docs/preview.jpg)
 
 You need Python 3.10 or newer and git. If `pip` says `externally-managed-environment` (Ubuntu, Debian,
