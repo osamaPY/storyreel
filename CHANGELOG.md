@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - Report invalid `--size` values during argument parsing and show the expected video dimensions format.
+- `storyreel make` reports the path and exits with status 1 when its only story file is missing.
 
 ### Added
 
