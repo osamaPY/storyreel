@@ -101,8 +101,21 @@ def _story_files(paths: list[str]) -> list[Path]:
     return files
 
 
+def _check_media_paths(a: argparse.Namespace) -> bool:
+    """Report a missing --music or --bg path before any voicing or rendering starts."""
+    if a.music and not Path(a.music).is_file():
+        print(f"storyreel: --music file not found: {a.music}", file=sys.stderr)
+        return False
+    if a.bg and not Path(a.bg).exists():
+        print(f"storyreel: --bg path not found: {a.bg}", file=sys.stderr)
+        return False
+    return True
+
+
 def _make(a: argparse.Namespace) -> int:
     """Renders every story; a broken one is reported and the rest still render."""
+    if not _check_media_paths(a):
+        return 1
     files = _story_files(a.story)
     if len(files) == 1:
         path = files[0]
@@ -277,6 +290,8 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "demo":
         from .samples import SAMPLES
 
+        if not _check_media_paths(a):
+            return 1
         _render(SAMPLES.get(a.lang or "en", SAMPLES["en"]), a)
     elif a.cmd in ("auto", "write"):
         from .llm import write_story

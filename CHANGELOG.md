@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `storyreel make` and `storyreel demo` report a missing `--music` or `--bg` path before starting the render.
 - `Hook:` and `Tags:` lines under a plain title line are no longer read aloud as part of the story.
 - Story files saved by Windows editors (byte order mark, or UTF-16) are read correctly.
 - Printing no longer crashes on Windows consoles and redirected output that cannot show `✓`.
