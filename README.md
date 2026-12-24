@@ -11,6 +11,10 @@ caption + hashtags file for every platform. Free voices, no API key, no video ed
 
 ![storyreel output: title card, word-by-word captions, progress bar](docs/preview.jpg)
 
+You need Python 3.10 or newer and git. If `pip` says `externally-managed-environment` (Ubuntu, Debian,
+Homebrew), use `pipx install git+https://github.com/z00mggwp/storyreel`. If Windows does not find
+`storyreel`, run `py -m storyreel` instead.
+
 ```bash
 pip install git+https://github.com/z00mggwp/storyreel
 storyreel demo                      # renders a sample story into ./out — nothing else needed

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from dataclasses import replace
@@ -196,6 +197,31 @@ def _render(story: Story, a: argparse.Namespace) -> list[Video]:
     return videos
 
 
+def _explain(exc: Exception) -> str:
+    """One readable line for a failure, with a way forward when the voice service cannot be reached."""
+    message = str(exc).strip() or type(exc).__name__
+    if type(exc).__module__.split(".")[0] in ("aiohttp", "edge_tts"):
+        message = f"the free voice service did not answer ({message}). Check your internet connection, or try --tts silent."
+    return message
+
+
+def entry(argv: list[str] | None = None) -> int:
+    """What the ``storyreel`` command runs: ``main`` with failures put into words."""
+    # A Windows console or a redirected log may not be able to print "✓"; that must not end the run.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
+    try:
+        return main(argv)
+    except KeyboardInterrupt:
+        return 130
+    except Exception as exc:
+        if os.environ.get("STORYREEL_DEBUG"):
+            raise
+        print(f"storyreel: {_explain(exc)}\n(set STORYREEL_DEBUG=1 for the full traceback)", file=sys.stderr)
+        return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         prog="storyreel", description="Turn stories into viral-style vertical videos for TikTok, Reels and Shorts."
@@ -317,4 +343,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":  # pragma: no cover
-    raise SystemExit(main())
+    raise SystemExit(entry())

@@ -1,8 +1,11 @@
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
-from storyreel.cli import main
+from storyreel.cli import entry, main
 
 
 @pytest.mark.parametrize("value", ["big", "1080", "1080x", "1080x1920x2", "0x480", "-1x480"])
@@ -107,3 +110,23 @@ def test_check_succeeds_for_a_good_story(tmp_path, capsys):
 
     assert main(["check", str(story), "--part-seconds", "30"]) == 0
     assert "1 part of up to 30s" in capsys.readouterr().out
+
+
+def test_failures_are_one_line_instead_of_a_traceback(tmp_path, capsys, monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("STORYREEL_DEBUG", raising=False)
+    story = tmp_path / "s.txt"
+    story.write_text("Title\nOne sentence.", encoding="utf-8")
+
+    assert entry(["make", str(story), "--tts", "openai", "--out", str(tmp_path / "out")]) == 1
+    assert "storyreel: Set OPENAI_API_KEY" in capsys.readouterr().err
+
+
+def test_output_survives_a_console_without_unicode(tmp_path):
+    story = tmp_path / "s.txt"
+    story.write_text("Title\nOne sentence.", encoding="utf-8")
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252"}
+    done = subprocess.run([sys.executable, "-m", "storyreel", "check", str(story)], env=env, capture_output=True)
+
+    assert done.returncode == 0, done.stderr
+    assert b"words" in done.stdout

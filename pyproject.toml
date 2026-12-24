@@ -35,7 +35,7 @@ dependencies = [
 youtube = ["google-api-python-client>=2.100", "google-auth-oauthlib>=1.0"]
 
 [project.scripts]
-storyreel = "storyreel.cli:main"
+storyreel = "storyreel.cli:entry"
 
 [project.urls]
 Homepage = "https://github.com/z00mggwp/storyreel"

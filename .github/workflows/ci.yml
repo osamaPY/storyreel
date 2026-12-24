@@ -44,6 +44,9 @@ jobs:
       - run: pip install -e . pytest
       - run: pytest -q
       - run: storyreel --version
+      # What a newcomer does first: a normal install, then the sample video (no network voice).
+      - run: pip install . && storyreel demo --tts silent --out first-run
+        shell: bash
 
   build:
     runs-on: ubuntu-latest
