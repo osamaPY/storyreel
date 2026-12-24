@@ -12,12 +12,16 @@ def test_cli_rejects_invalid_video_size(value, capsys):
 
     assert exc.value.code == 2
     assert "argument --size: expected WIDTHxHEIGHT" in capsys.readouterr().err
+
+
 def test_cli_reports_missing_single_story(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     assert main(["make", "missing.txt"]) == 1
     output = capsys.readouterr()
     assert output.out == ""
     assert output.err == "storyreel: no such story file: missing.txt\n"
+
+
 @pytest.mark.parametrize("flag", ["--caption-color", "--highlight"])
 @pytest.mark.parametrize("value", ["ABC", "1234567", "red", "##FFFFFF", "FFFFFG"])
 def test_cli_rejects_invalid_caption_colors(flag, value, capsys):
@@ -36,6 +40,8 @@ def test_cli_accepts_six_digit_caption_colors(tmp_path, monkeypatch):
 
     assert main(["make", str(path), "--caption-color", "#12aB34", "--highlight", "FEc876"]) == 0
     assert seen == [("#12aB34", "FEc876")]
+
+
 @pytest.mark.parametrize(("language", "title"), [("de", "Der Karton im Treppenhaus"), ("es", "La caja de la escalera")])
 def test_demo_selects_localized_story(language, title, monkeypatch):
     rendered = []

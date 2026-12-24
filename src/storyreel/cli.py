@@ -39,6 +39,8 @@ def _video_size(value: str) -> tuple[int, int]:
     if width <= 0 or height <= 0:
         raise argparse.ArgumentTypeError(message)
     return width, height
+
+
 def _caption_color(value: str) -> str:
     if not re.fullmatch(r"#?[0-9A-Fa-f]{6}", value):
         raise argparse.ArgumentTypeError("expected six hexadecimal digits (RRGGBB), optionally prefixed by #")
