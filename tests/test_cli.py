@@ -26,6 +26,42 @@ def test_cli_reports_missing_single_story(tmp_path, monkeypatch, capsys):
     assert output.err == "storyreel: no such story file: missing.txt\n"
 
 
+@pytest.mark.parametrize(("flag", "message"), [("--music", "file not found"), ("--bg", "path not found")])
+def test_make_reports_missing_media_path(tmp_path, monkeypatch, capsys, flag, message):
+    story = tmp_path / "story.txt"
+    story.write_text("Title\nOne sentence.", encoding="utf-8")
+    missing = tmp_path / "missing.mp3"
+    seen = []
+    monkeypatch.setattr("storyreel.cli._render", lambda story, args: seen.append(args))
+
+    assert main(["make", str(story), flag, str(missing)]) == 1
+    output = capsys.readouterr()
+    assert output.out == ""
+    assert output.err == f"storyreel: {flag} {message}: {missing}\n"
+    assert seen == []
+
+
+def test_demo_reports_missing_media_path(tmp_path, capsys):
+    missing = tmp_path / "missing.mp3"
+    assert main(["demo", "--music", str(missing)]) == 1
+    output = capsys.readouterr()
+    assert output.out == ""
+    assert output.err == f"storyreel: --music file not found: {missing}\n"
+
+
+def test_bg_accepts_a_file_or_folder(tmp_path, monkeypatch):
+    folder = tmp_path / "clips"
+    folder.mkdir()
+    clip = tmp_path / "clip.mp4"
+    clip.write_bytes(b"")
+    seen = []
+    monkeypatch.setattr("storyreel.cli._render", lambda story, args: seen.append(args.bg))
+
+    assert main(["demo", "--bg", str(folder)]) == 0
+    assert main(["demo", "--bg", str(clip)]) == 0
+    assert seen == [str(folder), str(clip)]
+
+
 @pytest.mark.parametrize("flag", ["--caption-color", "--highlight"])
 @pytest.mark.parametrize("value", ["ABC", "1234567", "red", "##FFFFFF", "FFFFFG"])
 def test_cli_rejects_invalid_caption_colors(flag, value, capsys):
