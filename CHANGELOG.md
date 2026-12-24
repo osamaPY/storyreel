@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `storyreel check` estimates the length and number of parts of stories without voicing or rendering them.
 - `storyreel voices --json` prints voice names, genders and locales as a JSON array.
 - Add original German and Spanish sample stories for `storyreel demo`.
 - `storyreel make` takes several story files or a folder; a broken story is reported and the rest still render.

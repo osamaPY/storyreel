@@ -1,4 +1,4 @@
-"""Command line: ``storyreel make | auto | write | demo | voices | upload-youtube``."""
+"""Command line: ``storyreel make | check | auto | write | demo | voices | upload-youtube``."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from .pipeline import Video, make_videos, slugify
 from .platforms import PLATFORMS
 from .render import Background, RenderOptions
 from .scenes import DEFAULT_VISUAL_STYLE, get_images
-from .story import Story, load_story
+from .story import Story, load_story, split_parts, wpm_for
 from .tts import get_tts
 
 
@@ -131,6 +131,32 @@ def _make(a: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+def _check(a: argparse.Namespace) -> int:
+    """Shows how long each story will run and how many parts it makes, without voicing or rendering."""
+    seconds = a.part_seconds or PLATFORMS[a.platform].part_seconds
+    failed = 0
+    titles: dict[str, Path] = {}
+    for path in _story_files(a.story):
+        try:
+            story = load_story(path, lang=a.lang or "en")
+            name = slugify(story.title)
+            if name in titles:
+                raise ValueError(f"same title as {titles[name]}, its videos would be overwritten")
+            titles[name] = path
+        except Exception as exc:  # report every broken story, not only the first
+            print(f"✗ {path}: {exc}", file=sys.stderr)
+            failed += 1
+            continue
+        # The default voice speaks 8% faster than the measured words per minute.
+        wpm = round(wpm_for(story.lang) * 1.08)
+        parts = len(split_parts(story.body, seconds, wpm=wpm))
+        print(
+            f"✓ {path}: {story.words} words, about {story.estimated_seconds(wpm):.0f}s, "
+            f"{parts} part{'' if parts == 1 else 's'} of up to {seconds:.0f}s"
+        )
+    return 1 if failed else 0
+
+
 def _render(story: Story, a: argparse.Namespace) -> list[Video]:
     w, h = a.size
     preset = CAPTION_PRESETS[a.style]
@@ -181,6 +207,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("story", nargs="+", help="one or more story files, or folders of them")
     _common(p)
 
+    p = sub.add_parser("check", help="estimate length and part count of stories without rendering")
+    p.add_argument("story", nargs="+", help="one or more story files, or folders of them")
+    p.add_argument("--lang", default=None, help="story language (default: en)")
+    p.add_argument("--platform", default="all", choices=list(PLATFORMS))
+    p.add_argument("--part-seconds", type=float, default=None, help="max length of one part (default per platform)")
+
     p = sub.add_parser("auto", help="let an LLM write an original story about TOPIC, then make the videos")
     p.add_argument("topic")
     p.add_argument("--words", type=int, default=220)
@@ -214,6 +246,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if a.cmd == "make":
         return _make(a)
+    elif a.cmd == "check":
+        return _check(a)
     elif a.cmd == "demo":
         from .samples import SAMPLES
 

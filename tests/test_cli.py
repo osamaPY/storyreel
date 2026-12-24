@@ -88,3 +88,22 @@ def test_render_commands_document_caption_y(subcommand, capsys):
 
     assert exc.value.code == 0
     assert "--caption-y" in capsys.readouterr().out
+
+
+def test_check_estimates_parts_and_reports_broken_stories(tmp_path, capsys):
+    (tmp_path / "long.txt").write_text("Long one\n" + "This sentence has exactly six words. " * 100, encoding="utf-8")
+    (tmp_path / "empty.txt").write_text("Only a title", encoding="utf-8")
+
+    assert main(["check", str(tmp_path)]) == 1
+    out = capsys.readouterr()
+    assert "600 words" in out.out and "parts of up to 58s" in out.out
+    assert "empty.txt" in out.err
+    assert not (tmp_path / "out").exists()
+
+
+def test_check_succeeds_for_a_good_story(tmp_path, capsys):
+    story = tmp_path / "s.txt"
+    story.write_text("Short\nOne small sentence.", encoding="utf-8")
+
+    assert main(["check", str(story), "--part-seconds", "30"]) == 0
+    assert "1 part of up to 30s" in capsys.readouterr().out
