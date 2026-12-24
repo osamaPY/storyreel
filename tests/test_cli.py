@@ -36,6 +36,16 @@ def test_cli_accepts_six_digit_caption_colors(tmp_path, monkeypatch):
 
     assert main(["make", str(path), "--caption-color", "#12aB34", "--highlight", "FEc876"]) == 0
     assert seen == [("#12aB34", "FEc876")]
+@pytest.mark.parametrize(("language", "title"), [("de", "Der Karton im Treppenhaus"), ("es", "La caja de la escalera")])
+def test_demo_selects_localized_story(language, title, monkeypatch):
+    rendered = []
+    monkeypatch.setattr("storyreel.cli._render", lambda story, args: rendered.append(story))
+
+    assert main(["demo", "--lang", language, "--tts", "silent"]) == 0
+    (story,) = rendered
+    assert story.title == title
+    assert story.lang == language
+    assert story.hook and story.body and story.hashtags
 
 
 @pytest.mark.parametrize(("caption_args", "y"), [([], 298), (["--caption-y", "0.5"], 240)])
