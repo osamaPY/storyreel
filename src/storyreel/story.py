@@ -79,6 +79,19 @@ def parse_story(text: str, lang: str = "en") -> Story:
         first = rest[0].strip()
         title = re.sub(r"^#+\s*", "", first)
         rest = rest[1:]
+        # A plain title line may be followed by the Hook: / Tags: lines; they are not part of the story.
+        while rest:
+            if not rest[0].strip():
+                rest = rest[1:]
+                continue
+            m = re.match(r"^\s*(hook|kanca|tags|hashtags|etiketler)\s*:\s*(.*)$", rest[0], re.I)
+            if not m:
+                break
+            if m.group(1).lower() in ("hook", "kanca"):
+                hook = m.group(2).strip()
+            else:
+                tags = _tags(m.group(2))
+            rest = rest[1:]
     body = "\n".join(rest).strip()
     if not body:
         raise ValueError("The story is empty: put the title on the first line and the story below it.")

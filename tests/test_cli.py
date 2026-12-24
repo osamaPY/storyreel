@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from storyreel.cli import entry, main
-from storyreel.story import load_story
+from storyreel.story import load_story, parse_story
 
 
 @pytest.mark.parametrize("value", ["big", "1080", "1080x", "1080x1920x2", "0x480", "-1x480"])
@@ -139,3 +139,10 @@ def test_story_files_saved_on_windows_are_read(tmp_path, encoding):
     story.write_text('{"title": "Başlık", "story": "Bir cümle."}', encoding=encoding)
 
     assert load_story(story).title == "Başlık"
+
+
+def test_hook_and_tags_under_a_plain_title_are_not_read_aloud():
+    story = parse_story("My title\nHook: Wait for it.\nTags: a b\n\nThe story. Hook: stays here.")
+
+    assert (story.title, story.hook, story.hashtags) == ("My title", "Wait for it.", ["a", "b"])
+    assert story.body == "The story. Hook: stays here."
