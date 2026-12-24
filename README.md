@@ -207,6 +207,13 @@ the `.mp4` and paste the caption from the `.json`.
 New caption styles, languages, voice engines and platform presets are very welcome — see
 [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues](https://github.com/z00mggwp/storyreel/labels/good%20first%20issue).
 
+## Thanks
+
+- [@AAD0098](https://github.com/AAD0098): SRT export, caption highlighting and presets, voice preview, top text, ElevenLabs narration, localization and docs
+- [@ShahadatTest](https://github.com/ShahadatTest): input validation, clearer errors, JSON output for `voices`, German and Spanish demo stories
+- [@GodBoii](https://github.com/GodBoii): caption position option
+- [@Ayushsingh0002](https://github.com/Ayushsingh0002): seeded background clip selection
+
 ## License
 
 MIT. The sample stories in `storyreel/samples.py` were written for this project and are free to use.
