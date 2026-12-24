@@ -86,7 +86,10 @@ def parse_story(text: str, lang: str = "en") -> Story:
 
 
 def load_story(path: str | Path, lang: str = "en") -> Story:
-    return parse_story(Path(path).read_text(encoding="utf-8"), lang=lang)
+    # Windows editors add a byte order mark, and PowerShell 5 saves "Unicode" (UTF-16) files.
+    data = Path(path).read_bytes()
+    encoding = "utf-16" if data.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
+    return parse_story(data.decode(encoding), lang=lang)
 
 
 def _tags(value: object) -> list[str]:

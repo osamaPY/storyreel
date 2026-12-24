@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from storyreel.cli import entry, main
+from storyreel.story import load_story
 
 
 @pytest.mark.parametrize("value", ["big", "1080", "1080x", "1080x1920x2", "0x480", "-1x480"])
@@ -130,3 +131,11 @@ def test_output_survives_a_console_without_unicode(tmp_path):
 
     assert done.returncode == 0, done.stderr
     assert b"words" in done.stdout
+
+
+@pytest.mark.parametrize("encoding", ["utf-8-sig", "utf-16"])
+def test_story_files_saved_on_windows_are_read(tmp_path, encoding):
+    story = tmp_path / "s.json"
+    story.write_text('{"title": "Başlık", "story": "Bir cümle."}', encoding=encoding)
+
+    assert load_story(story).title == "Başlık"
