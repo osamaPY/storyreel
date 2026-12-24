@@ -18,6 +18,24 @@ def test_cli_reports_missing_single_story(tmp_path, monkeypatch, capsys):
     output = capsys.readouterr()
     assert output.out == ""
     assert output.err == "storyreel: no such story file: missing.txt\n"
+@pytest.mark.parametrize("flag", ["--caption-color", "--highlight"])
+@pytest.mark.parametrize("value", ["ABC", "1234567", "red", "##FFFFFF", "FFFFFG"])
+def test_cli_rejects_invalid_caption_colors(flag, value, capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["make", "unused-story.txt", flag, value])
+
+    assert exc.value.code == 2
+    assert f"argument {flag}: expected six hexadecimal digits" in capsys.readouterr().err
+
+
+def test_cli_accepts_six_digit_caption_colors(tmp_path, monkeypatch):
+    path = tmp_path / "story.txt"
+    path.write_text("Sample title\n\nThis is a sample story.", encoding="utf-8")
+    seen = []
+    monkeypatch.setattr("storyreel.cli._render", lambda story, args: seen.append((args.caption_color, args.highlight)))
+
+    assert main(["make", str(path), "--caption-color", "#12aB34", "--highlight", "FEc876"]) == 0
+    assert seen == [("#12aB34", "FEc876")]
 
 
 @pytest.mark.parametrize(("caption_args", "y"), [([], 298), (["--caption-y", "0.5"], 240)])
